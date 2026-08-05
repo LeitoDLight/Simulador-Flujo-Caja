@@ -9,7 +9,11 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Listado de Empresas</h2>
-        <a th:href="@{/empresas/nuevo}" class="btn btn-primary">Nueva Empresa</a>
+        <div>
+            <a th:href="@{/cuentas}" class="btn btn-outline-secondary me-2">Cuentas</a>
+            <a th:href="@{/movimientos-caja}" class="btn btn-outline-secondary me-2">Movimientos</a>
+            <a th:href="@{/empresas/nuevo}" class="btn btn-primary">Nueva Empresa</a>
+        </div>
     </div>
 
     <table class="table table-striped table-hover shadow-sm">
