@@ -13,7 +13,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/categorias-movimiento")
 @RequiredArgsConstructor
-public class CategoriaMovimientoRestController {
+public class CategoriaMovimientoController {
 
     private final ICategoriaMovimientoService categoriaMovimientoService;
 
