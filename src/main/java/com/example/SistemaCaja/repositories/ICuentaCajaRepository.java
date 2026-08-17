@@ -16,5 +16,8 @@ public interface ICuentaCajaRepository extends JpaRepository<CuentaCajaEntity,Lo
     @Query(value = "Select * FROM cuenta_caja c WHERE c.empresa_id = ?1",nativeQuery =true)
     List<CuentaCajaEntity> buscarPorEmpresaIdNative(Long empresaId);
 
+    @Query("SELECT COALESCE(SUM(c.saldo), 0) FROM CuentaCajaEntity c WHERE c.empresa.id = :empresaId")
+    Double sumarSaldoPorEmpresa(@org.springframework.data.repository.query.Param("empresaId") Long empresaId);
+
 
 }

@@ -4,52 +4,71 @@ import com.example.SistemaCaja.models.CategoriaMovimiento;
 import com.example.SistemaCaja.services.ICategoriaMovimientoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-@RestController
-@RequestMapping("/api/categorias-movimiento")
+@Controller
+@RequestMapping("/categorias-movimiento")
 @RequiredArgsConstructor
 public class CategoriaMovimientoController {
 
     private final ICategoriaMovimientoService categoriaMovimientoService;
 
     @GetMapping
-    public List<CategoriaMovimiento> listar(@RequestParam(required = false) String tipo) {
-        return categoriaMovimientoService.obtenerTodas(tipo);
+    public String listar(Model model) {
+        model.addAttribute("categorias",
+                categoriaMovimientoService.obtenerTodas(null));
+        return "categorias-movimiento/lista";
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CategoriaMovimiento> obtenerPorId(@PathVariable Long id) {
-        CategoriaMovimiento categoriaMovimiento = categoriaMovimientoService.obtenerPorId(id);
-        return categoriaMovimiento == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(categoriaMovimiento);
+    @GetMapping("/nuevo")
+    public String mostrarFormularioNuevo(Model model) {
+        model.addAttribute("categoriaMovimiento", new CategoriaMovimiento());
+        model.addAttribute("titulo", "Nueva Categoría");
+        return "categorias-movimiento/formulario";
     }
 
-    @PostMapping
-    public ResponseEntity<CategoriaMovimiento> crear(@Valid @RequestBody CategoriaMovimiento categoriaMovimiento) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaMovimientoService.guardar(categoriaMovimiento));
-    }
+    @PostMapping("/guardar")
+    public String guardar(
+            @Valid @ModelAttribute("categoriaMovimiento") CategoriaMovimiento categoriaMovimiento,
+            BindingResult result,
+            Model model) {
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CategoriaMovimiento> actualizar(
-            @PathVariable Long id,
-            @Valid @RequestBody CategoriaMovimiento categoriaMovimiento) {
-        if (categoriaMovimientoService.obtenerPorId(id) == null) {
-            return ResponseEntity.notFound().build();
+        if (result.hasErrors()) {
+            model.addAttribute("titulo",
+                    categoriaMovimiento.getId() == null
+                            ? "Nueva Categoría"
+                            : "Editar Categoría");
+            return "categorias-movimiento/formulario";
         }
-        categoriaMovimiento.setId(id);
-        return ResponseEntity.ok(categoriaMovimientoService.guardar(categoriaMovimiento));
+
+        categoriaMovimientoService.guardar(categoriaMovimiento);
+        return "redirect:/categorias-movimiento";
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        if (categoriaMovimientoService.obtenerPorId(id) == null) {
-            return ResponseEntity.notFound().build();
+    @GetMapping("/editar/{id}")
+    public String editar(@PathVariable Long id, Model model) {
+
+        CategoriaMovimiento categoria =
+                categoriaMovimientoService.obtenerPorId(id);
+
+        if (categoria == null) {
+            return "redirect:/categorias-movimiento";
         }
+
+        model.addAttribute("categoriaMovimiento", categoria);
+        model.addAttribute("titulo", "Editar Categoría");
+
+        return "categorias-movimiento/formulario";
+    }
+
+    @GetMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id) {
+
         categoriaMovimientoService.eliminar(id);
-        return ResponseEntity.noContent().build();
+
+        return "redirect:/categorias-movimiento";
     }
 }

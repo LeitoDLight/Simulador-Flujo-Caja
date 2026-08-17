@@ -28,4 +28,19 @@ public interface IMovimientoCajaRepository extends JpaRepository<MovimientoCajaE
             @Param("fechaFin") LocalDateTime fechaFin,
             @Param("tipo") String tipo,
             @Param("cuentaCajaId") Long cuentaCajaId);
+
+    @Query("""
+            SELECT m
+            FROM MovimientoCajaEntity m
+            JOIN FETCH m.cuentaCaja c
+            JOIN FETCH c.empresa e
+            WHERE e.id = :empresaId
+              AND m.fechaMovimiento >= :fechaInicio
+              AND m.fechaMovimiento <= :fechaFin
+            ORDER BY m.fechaMovimiento ASC
+            """)
+    List<MovimientoCajaEntity> buscarPorEmpresaYPeriodo(
+            @Param("empresaId") Long empresaId,
+            @Param("fechaInicio") LocalDateTime fechaInicio,
+            @Param("fechaFin") LocalDateTime fechaFin);
 }

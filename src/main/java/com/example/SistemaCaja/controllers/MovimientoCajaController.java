@@ -37,7 +37,7 @@ public class MovimientoCajaController {
         model.addAttribute("fechaFin", fechaFin);
         model.addAttribute("tipoSeleccionado", tipo);
         model.addAttribute("cuentaSeleccionada", cuentaCajaId);
-        return "movimiento-caja/lista";
+        return "movimientos-caja/lista";
     }
 
     @GetMapping("/nuevo")
@@ -45,7 +45,7 @@ public class MovimientoCajaController {
         MovimientoCaja movimientoCaja = new MovimientoCaja();
         movimientoCaja.setFechaMovimiento(LocalDateTime.now());
         prepararFormulario(model, movimientoCaja, "Registrar Movimiento");
-        return "movimiento-caja/formulario";
+        return "movimientos-caja/formulario";
     }
 
     @GetMapping("/editar/{id}")
@@ -55,7 +55,7 @@ public class MovimientoCajaController {
             return "redirect:/movimientos-caja";
         }
         prepararFormulario(model, movimientoCaja, "Editar Movimiento");
-        return "movimiento-caja/formulario";
+        return "movimientos-caja/formulario";
     }
 
     @PostMapping("/guardar")
@@ -66,7 +66,7 @@ public class MovimientoCajaController {
         if (result.hasErrors()) {
             prepararFormulario(model, movimientoCaja,
                     movimientoCaja.getId() == null ? "Registrar Movimiento" : "Editar Movimiento");
-            return "movimiento-caja/formulario";
+            return "movimientos-caja/formulario";
         }
         movimientoCajaService.guardar(movimientoCaja);
         return "redirect:/movimientos-caja";

@@ -4,62 +4,44 @@ import com.example.SistemaCaja.models.Empresa;
 import com.example.SistemaCaja.services.IEmpresaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.ui.Model;
 
-@Controller
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/empresas")
 @RequiredArgsConstructor
-@RequestMapping("/empresas")
 public class EmpresaController {
 
     private final IEmpresaService empresaService;
 
     // 1. Obtener todas las empresas: GET /api/empresas
     @GetMapping
-    public String listarEmpresas(Model model){
-        model.addAttribute("empresas",empresaService.obtenerTodas());
-        return "empresas/lista";
+    public ResponseEntity<List<Empresa>> listarEmpresas() {
+        return ResponseEntity.ok(empresaService.obtenerTodas());
     }
 
-    // 2. Formulario para CREAR (Envía objeto nuevo vacío)
-    @GetMapping("/nuevo")
-    public String mostrarFormularioNuevo(Model model){
-        model.addAttribute("empresa",new Empresa());
-        model.addAttribute("titulo","Registrar Nueva Empresa");
-        return "empresas/formulario";
-    }
-
-    // 3. Formulario para EDITAR (Envía objeto cargado de la BD)
-    @GetMapping("/editar/{id}")
-    public String mostrarFormularioEditar(@PathVariable Long id, Model model){
+    // 2. Obtener empresa por ID: GET /api/empresas/{id}
+    @GetMapping("/{id}")
+    public ResponseEntity<Empresa> obtenerPorId(@PathVariable Long id) {
         Empresa empresa = empresaService.obtenerPorId(id);
-        if(empresa == null){
-            return "redirect:/empresas";
+        if (empresa == null) {
+            return ResponseEntity.notFound().build();
         }
-        model.addAttribute("empresa", empresa);
-        model.addAttribute("titulo", "Editar Empresa");
-        return "empresas/formulario";// <--- Reutiliza la misma plantilla formulario.html
+        return ResponseEntity.ok(empresa);
     }
 
-    // 4. Guardar (Guarda tanto nuevos como editados)
-    @PostMapping("/guardar")
-    public String guardarEmpresa(@Valid @ModelAttribute("empresa") Empresa empresa, BindingResult result, Model model){
-        if(result.hasErrors()){
-            // Si hay error de validación, reestablecemos el título según si es edición o registro nuevo
-            model.addAttribute("titulo",(empresa.getId() == null) ? "Registrar Nueva Empresa" : "Editar Empresa");
-            return "empresas/formulario";
-        }
-        empresaService.guardar(empresa);// JPA detecta si es INSERT o UPDATE según el ID
-        return "redirect:/empresas";
+    // 3. Crear empresa: POST /api/empresas
+    @PostMapping
+    public ResponseEntity<Empresa> guardarEmpresa(@Valid @RequestBody Empresa empresa) {
+        return ResponseEntity.ok(empresaService.guardar(empresa));
     }
 
-    // 5. Eliminar
-    @GetMapping("/eliminar/{id}")
-    public String eliminarEmpresa(@PathVariable Long id){
+    // 4. Eliminar empresa: DELETE /api/empresas/{id}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminarEmpresa(@PathVariable Long id) {
         empresaService.eliminar(id);
-        return "redirect:/empresas";
+        return ResponseEntity.noContent().build();
     }
-
 }
